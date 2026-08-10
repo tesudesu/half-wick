@@ -39,7 +39,7 @@ $$0.40 \le \frac{H - C}{R} \le 0.60 \qquad \text{and} \qquad \frac{O - L}{R} \le
 
 Entry at $C$, target $H$, stop $L$.
 
-![Long setup: a green candle with a dominant upper wick, target at the high, stop at the low](images/wick_pattern_long.png)
+<img src="images/wick_pattern_long.png" alt="Long setup: a green candle with a dominant upper wick, target at the high, stop at the low" width="320">
 
 **Short setup** (red candle, $C < O$) — the exact mirror:
 
@@ -47,7 +47,7 @@ $$0.40 \le \frac{C - L}{R} \le 0.60 \qquad \text{and} \qquad \frac{H - O}{R} \le
 
 Entry at $C$, target $L$, stop $H$.
 
-![Short setup: a red candle with a dominant lower wick, target at the low, stop at the high](images/wick_pattern_short.png)
+<img src="images/wick_pattern_short.png" alt="Short setup: a red candle with a dominant lower wick, target at the low, stop at the high" width="320">
 
 - **Entry:** wick-ratio pattern above, on a closed 30-minute candle; enter at that candle's close.
 - **Exit:** target = the signal candle's extreme in the trade direction; stop = its opposite extreme. Whichever is touched first, resolved using 1-minute bars walked forward from entry.
