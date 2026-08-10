@@ -198,7 +198,11 @@ The table below shows this strategy's metrics with the optimized parameters at d
 ## Reference
 
 [1] ALGOTRADE, *The 9-Step Development Process*. Online: https://www.algotrade.vn/knowledge/9-step-process
+
 [2] ALGOTRADE, *The Plutus Reproducibility Standard*. Online: https://github.com/algotrade-plutus/plutus-guideline
+
 [3] ALGOTRADE, *43. Return Rate*. Online: https://hub.algotrade.vn/knowledge-hub/evaluation-of-algorithmic-performance/
+
 [4] ALGOTRADE, *Sortino Ratio*. Online: https://hub.algotrade.vn/knowledge-hub/sortino-ratio/
+
 [5] ALGOTRADE, *44. Maximum Drawdown in Algorithmic Trading*. Online: https://hub.algotrade.vn/knowledge-hub/maximum-drawdown-in-algorithmic-trading/
