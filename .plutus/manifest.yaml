@@ -1,0 +1,214 @@
+schema_version: "2.0"
+
+repo:
+  name: half-wick
+  primary_language: python
+
+env:
+  base: python
+  python_version: "3.11"
+  requirements_file: pyproject.toml
+  manager: uv                
+  lockfile: uv.lock
+  install_project: true     
+
+secrets: []                 
+
+data_sources:
+  processed: []
+  raw: []
+
+steps:
+  - id: data_preparation
+    nine_step: step_2_data_preparation
+    label: "Validate local SPY 30-min and 1-min bars"
+    required: true
+    command: "python -m half_wick.steps.data_preparation"
+    inputs: []               
+    outputs:
+      - data/spy_30min.csv
+      - data/spy_1min.csv
+    depends_on: []
+
+  - id: in_sample
+    nine_step: step_4_in_sample
+    label: "Baseline backtest of the original, un-tuned hypothesis (wick 40-60%, opposite <=20%)"
+    required: true
+    command: "python -m half_wick.steps.in_sample"
+    inputs: []
+    outputs: []
+    depends_on: [data_preparation]
+
+  - id: optimization
+    nine_step: step_5_optimization
+    label: "Exhaustive search over wick-ratio parameters (in-sample, 2021-08-09 to 2024-08-06)"
+    required: true
+    command: "python -m half_wick.steps.optimization"
+    inputs: []
+    outputs:
+      - parameter/optimized_params.json
+    depends_on: [in_sample]
+
+  - id: out_of_sample
+    nine_step: step_6_out_of_sample
+    label: "Evaluate optimization's winning params on the held-out final two years"
+    required: true
+    command: "python -m half_wick.steps.out_of_sample"
+    inputs: []
+    outputs: []
+    depends_on: [optimization]
+
+expected:
+  - step_id: in_sample
+    metrics:
+      - name: sharpe_ratio
+        display_name: In-sample Sharpe (original hypothesis)
+        value: 0.190357
+        tolerance: {kind: absolute, value: 0.01}
+      - name: sortino_ratio
+        value: 0.278449
+        tolerance: {kind: absolute, value: 0.01}
+      - name: win_rate
+        display_name: In-sample Win Rate (original hypothesis)
+        value: 0.514354
+        tolerance: {kind: absolute, value: 0.005}
+      - name: total_return
+        value: 0.011196
+        tolerance: {kind: absolute, value: 0.0005}
+      - name: cagr
+        value: 0.003733
+        tolerance: {kind: absolute, value: 0.0005}
+      - name: max_drawdown
+        value: -0.031101
+        tolerance: {kind: absolute, value: 0.001}
+      - name: mean_r
+        display_name: In-sample Mean R (original hypothesis)
+        value: -0.019071
+        tolerance: {kind: absolute, value: 0.001}
+      - name: mean_r_stderr
+        value: 0.049177
+        tolerance: {kind: absolute, value: 0.001}
+      - name: num_trades
+        value: 418
+        tolerance: {kind: exact, value: 0}
+      - name: target_exits
+        value: 215
+        tolerance: {kind: exact, value: 0}
+      - name: stop_exits
+        value: 203
+        tolerance: {kind: exact, value: 0}
+      - name: eod_exits
+        value: 0
+        tolerance: {kind: exact, value: 0}
+
+  - step_id: optimization
+    metrics:
+      - name: combinations_evaluated
+        display_name: Parameter Combinations Evaluated
+        value: 30
+        tolerance: {kind: exact, value: 0}
+      - name: combinations_penalized
+        display_name: Combinations Below Trade-Count Floor
+        value: 11
+        tolerance: {kind: exact, value: 0}
+      - name: best_in_sample_sharpe
+        display_name: Best In-sample Sharpe
+        value: 0.983928
+        tolerance: {kind: absolute, value: 0.01}
+      - name: best_wick_min
+        value: 0.45
+        tolerance: {kind: exact, value: 0}
+      - name: best_wick_max
+        value: 0.55
+        tolerance: {kind: exact, value: 0}
+      - name: best_opposite_wick_max
+        value: 0.10
+        tolerance: {kind: exact, value: 0}
+      - name: best_trade_count
+        value: 115
+        tolerance: {kind: exact, value: 0}
+      - name: best_win_rate
+        value: 0.573913
+        tolerance: {kind: absolute, value: 0.005}
+      - name: best_sortino_ratio
+        value: 1.565250
+        tolerance: {kind: absolute, value: 0.01}
+      - name: best_total_return
+        value: 0.031085
+        tolerance: {kind: absolute, value: 0.0005}
+      - name: best_cagr
+        value: 0.010297
+        tolerance: {kind: absolute, value: 0.0005}
+      - name: best_max_drawdown
+        value: -0.018913
+        tolerance: {kind: absolute, value: 0.001}
+      - name: best_mean_r
+        display_name: Best Mean R
+        value: 0.120098
+        tolerance: {kind: absolute, value: 0.001}
+      - name: best_mean_r_stderr
+        value: 0.093812
+        tolerance: {kind: absolute, value: 0.001}
+      - name: best_target_exits
+        value: 66
+        tolerance: {kind: exact, value: 0}
+      - name: best_stop_exits
+        value: 49
+        tolerance: {kind: exact, value: 0}
+      - name: best_eod_exits
+        value: 0
+        tolerance: {kind: exact, value: 0}
+    artifacts:
+      - path: parameter/optimized_params.json
+        compare: json_numeric_tolerance
+
+  - step_id: out_of_sample
+    metrics:
+      - name: sharpe_ratio
+        display_name: Out-of-sample Sharpe
+        value: 0.363077
+        tolerance: {kind: absolute, value: 0.01}
+      - name: sortino_ratio
+        value: 0.566307
+        tolerance: {kind: absolute, value: 0.01}
+      - name: win_rate
+        display_name: Out-of-sample Win Rate
+        value: 0.517241
+        tolerance: {kind: absolute, value: 0.005}
+      - name: total_return
+        value: 0.006268
+        tolerance: {kind: absolute, value: 0.0005}
+      - name: cagr
+        value: 0.003148
+        tolerance: {kind: absolute, value: 0.0005}
+      - name: max_drawdown
+        value: -0.013183
+        tolerance: {kind: absolute, value: 0.001}
+      - name: mean_r
+        display_name: Out-of-sample Mean R
+        value: 0.007533
+        tolerance: {kind: absolute, value: 0.001}
+      - name: mean_r_stderr
+        value: 0.133211
+        tolerance: {kind: absolute, value: 0.001}
+      - name: num_trades
+        value: 58
+        tolerance: {kind: exact, value: 0}
+      - name: target_exits
+        value: 30
+        tolerance: {kind: exact, value: 0}
+      - name: stop_exits
+        value: 28
+        tolerance: {kind: exact, value: 0}
+      - name: eod_exits
+        value: 0
+        tolerance: {kind: exact, value: 0}
+
+nine_step_coverage:
+  step_1_hypothesis:           {present: true,  section: "1. Forming Algorithm Hypothesis"}
+  step_2_data_preparation:     {present: true,  section: "2. Data Preparation"}
+  step_3_forming_set_of_rules: {present: true,  section: "3. Forming Set of Rules"}
+  step_4_in_sample:            {present: true,  section: "4. In-sample Backtesting"}
+  step_5_optimization:         {present: true,  section: "5. Optimization"}
+  step_6_out_of_sample:        {present: true,  section: "6. Out-of-sample Backtesting"}
+  step_7_paper_trading:        {present: false, section: null}

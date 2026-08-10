@@ -1,0 +1,10 @@
+.git/
+.env
+.venv/
+.plutus-venv/
+.plutus/run/
+.plutus/results/
+.plutus/cache/
+__pycache__/
+*.py[cod]
+*.egg-info/

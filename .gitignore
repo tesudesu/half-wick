@@ -1,0 +1,20 @@
+# Plutus
+.plutus/run/
+.plutus/results/
+.plutus/cache/
+.plutus/build/
+.plutus/Dockerfile.generated
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.plutus-venv/
+*.egg-info/
+
+# IBKR-sourced market data
+data/*.csv
+.plutus/expected/data_preparation/
+
+# macOS
+.DS_Store

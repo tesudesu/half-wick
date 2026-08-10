@@ -1,0 +1,23 @@
+[project]
+name = "half-wick"
+version = "0.1.0"
+description = "Half-Wick: a Plutus-compliant SPY intraday wick-pattern strategy."
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    "plutus-verify @ https://github.com/algotrade-plutus/plutus-verify/releases/download/v0.5.1/plutus_verify-0.5.1-py3-none-any.whl",
+    "optuna>=4.9.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+# plutus-verify is installed from a release wheel URL, not PyPI.
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/half_wick"]
