@@ -1,3 +1,6 @@
+![Static Badge](https://img.shields.io/badge/Plutus-Reproducible-darkgreen?style=for-the-badge)
+![Static Badge](https://img.shields.io/badge/Plutus-v2026-darkorange?style=for-the-badge)
+
 # Half-Wick — Intraday Candle Range Wick Fill Strategy
 
 ## Abstract
