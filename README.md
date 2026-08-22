@@ -51,10 +51,10 @@ Entry at $C$, target $L$, stop $H$.
 
 - **Entry:** wick-ratio pattern above, on a closed 30-minute candle; enter at that candle's close.
 - **Exit:** target = the signal candle's extreme in the trade direction; stop = its opposite extreme. Whichever is touched first, resolved using 1-minute bars walked forward from entry.
-- **Timing:** an entry must leave at least three hours of session ahead of it, so the trade has room to reach target or stop (for a regular 4pm ET close, 1pm — the close of the 12:30–1:00 bar — is the last possible entry; for an early 1pm ET close, 10am — the close of the 9:30–10:00 bar — is the last possible entry). Any open position is force-closed at the day's close price, so no positions are held overnight.
+- **Timing:** an entry must leave at least three hours of session ahead of it, so the trade has room to reach target or stop (for a regular 4pm ET close, 1pm — the close of the 12:30–1:00 bar — is the last possible entry; for an early 1pm ET close, 10am — the close of the 9:30–10:00 bar — is the last possible entry). Any open position is force-closed at the day's last 1-min bar's close price, so no positions are held overnight.
 - **Concurrency:** at most one open position at a time. A second (or third) trade the same day is fine once the prior one has exited, as long as it still leaves the three-hour entry runway.
 - **Sizing:** 100% of current equity, compounded (every trade uses the whole account, win or lose). Shares per trade: `shares = floor(equity / entry_price)`. Initial capital is $1,000,000 (`INITIAL_CAPITAL` in `steps/_shared.py`) — see Capital Sensitivity below for how results vary with capital.
-- **Costs:** commission $0.005/share, $1.00 minimum, charged on both the entry and exit fill. A fixed $0.01/share slippage (small, since SPY is liquid) applies only to stop fills — not to target fills (a limit order) or end-of-day forced closes.
+- **Costs:** commission $0.005/share, $1.00 minimum, charged on both the entry and exit fill. A fixed $0.01/share adverse slippage (small, since SPY is liquid) applies only to stop fills — not to target fills, entries (both limit orders), or end-of-day forced closes.
 
 ### Evaluation Metrics
 
@@ -175,6 +175,16 @@ uv run python -m half_wick.steps.out_of_sample
 | Out-of-sample (optimized) | 0.36 | +0.63% | +0.008 ± 0.133 | $1,006,268 | $1,070,786 (+7.08%) |
 
 Ending balances are computed over the row's own actual period (3 years for the two in-sample rows, 2 years for out-of-sample), with the benchmark compounding at 3.5%/yr over that same span.
+
+## Limitations
+
+- The backtest assumes entries are limit orders, so the $0.01/share slippage is not being applied to them. This backtest also assumes that entries are always fully filled, which may not hold in practice, especially when price moves quickly toward the target right after the signal. Thus, some favorable trades in my current model might not have actually executed in real life if they were entered on limit orders. Any trade that wouldn't have actually filled in real life inflates the backtest with a win. A market order would guarantee the fill instead, but then entry slippage has to be accounted for too — and the larger the order, the greater the risk of sweeping through multiple price levels (asks for a long entry, bids for a short), pushing the effective entry price further still.
+
+- Stops only trigger when price is already moving against the position, often quickly — so slippage on a stop fill may be worse than the instrument's average slippage. The fixed $0.01/share this backtest uses for stop fills may be an underestimate. Greater costs would lower the Sharpe/Sortino ratios, mean R, and returns.
+
+- End-of-day force exits also carry no slippage. They fill at the day's last 1-minute close for simplicity, but a real market order near the close wouldn't land exactly there; it would land slightly above or below depending on price movement in that moment. (No EOD exits are triggered in the in-sample or out-of-sample tests, so the results are not affected.)
+
+- Commission ($0.005/share, $1 minimum) is charged symmetrically on entries and exits. In reality, sell-side orders (a long exit or a short entry) carry additional fees; modeling those would make results worse too.
 
 ## Capital Sensitivity
 
