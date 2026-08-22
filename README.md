@@ -1,3 +1,6 @@
+![Static Badge](https://img.shields.io/badge/Plutus-Reproducible-darkgreen?style=for-the-badge)
+![Static Badge](https://img.shields.io/badge/Plutus-v2026-darkorange?style=for-the-badge)
+
 # Half-Wick — Intraday Candle Range Wick Fill Strategy
 
 ## Abstract
@@ -77,8 +80,10 @@ Dependencies are pinned by `uv.lock`; `.python-version` pins the interpreter to 
 This repo ships a `.plutus/manifest.yaml` declaring the environment, data requirements, steps, and expected metrics. Reproduce results in an isolated Docker container with [plutus-verify](https://github.com/algotrade-plutus/plutus-verify) **v0.5.1**:
 
 ```bash
-uv venv .plutus-venv && source .plutus-venv/bin/activate
-uv pip install "plutus-verify[runner] @ https://github.com/algotrade-plutus/plutus-verify/releases/download/v0.5.1/plutus_verify-0.5.1-py3-none-any.whl"
+source .venv/bin/activate
+
+# Run only if plutus-verify is not installed
+# uv pip install "plutus-verify[runner] @ https://github.com/algotrade-plutus/plutus-verify/releases/download/v0.5.1/plutus_verify-0.5.1-py3-none-any.whl"
 
 plutus check .
 ```
